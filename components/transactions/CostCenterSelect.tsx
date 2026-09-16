@@ -246,33 +246,39 @@ export function CostCenterSelect({
 
   return (
     <div ref={rootRef} className="relative">
-      <button
-        type="button"
+      <input
+        type="text"
         disabled={disabled}
         title={disabled ? disabledHint : undefined}
-        onClick={() => {
+        value={open ? query : selected?.name ?? ''}
+        placeholder={placeholder}
+        onFocus={() => {
           if (disabled) return;
-          setOpen((v) => {
-            const next = !v;
-            if (next) onOpen?.();
-            return next;
-          });
+          if (!open) {
+            setQuery('');
+            setOpen(true);
+            onOpen?.();
+          }
         }}
-        className={`w-full pl-3 pr-10 py-2.5 bg-gray-50 border-transparent border rounded-xl text-left text-sm text-gray-800 ${
+        onChange={(event) => {
+          if (disabled) return;
+          setQuery(event.target.value);
+          if (!open) {
+            setOpen(true);
+            onOpen?.();
+          }
+        }}
+        className={`w-full pl-3 pr-10 py-2.5 bg-gray-50 border-transparent border rounded-xl text-sm text-gray-800 placeholder:text-gray-400 ${
           disabled
             ? 'opacity-60 cursor-not-allowed'
             : 'hover:border-gray-300 focus:bg-white focus:border-gray-200 focus:outline-none focus:ring-2 focus:ring-lucrai-200'
         }`}
-        aria-haspopup="dialog"
+        role="combobox"
+        aria-autocomplete="list"
         aria-expanded={open}
-      >
-        <span className={value ? 'text-gray-900 font-medium' : 'text-gray-400'}>
-          <span className="block truncate">
-            {value ? selected?.name ?? placeholder : placeholder}
-          </span>
-        </span>
-        <ChevronDown className="absolute right-3 top-3 text-gray-400" size={16} />
-      </button>
+        aria-label="Centro de custo"
+      />
+      <ChevronDown className="pointer-events-none absolute right-3 top-3 text-gray-400" size={16} />
 
       {open && (
         <>
@@ -294,7 +300,6 @@ export function CostCenterSelect({
 
           {/* Desktop popover — ancorado abaixo do trigger, sem backdrop */}
           <div className="hidden sm:flex absolute z-[80] top-full left-0 right-0 mt-2 max-h-[420px] flex-col bg-white border border-gray-200 rounded-2xl shadow-[0_16px_40px_-8px_rgba(15,23,42,0.18)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-            {renderHeader()}
             {renderList()}
           </div>
         </>

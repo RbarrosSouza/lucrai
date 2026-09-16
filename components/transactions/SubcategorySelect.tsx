@@ -233,26 +233,34 @@ export function SubcategorySelect({
 
   return (
     <div ref={rootRef} className="relative">
-      <button
-        type="button"
+      <input
+        type="text"
         disabled={disabled}
-        onClick={() => {
+        value={open ? query : selectedLabel === placeholder ? '' : selectedLabel}
+        placeholder={placeholder}
+        onFocus={() => {
           if (disabled) return;
-          setOpen((v) => !v);
+          if (!open) {
+            setQuery('');
+            setOpen(true);
+          }
         }}
-        className={`w-full pl-3 pr-10 py-2.5 bg-gray-50 border-transparent border rounded-xl text-left text-sm text-gray-800 ${
+        onChange={(event) => {
+          if (disabled) return;
+          setQuery(event.target.value);
+          if (!open) setOpen(true);
+        }}
+        className={`w-full pl-3 pr-10 py-2.5 bg-gray-50 border-transparent border rounded-xl text-sm text-gray-800 placeholder:text-gray-400 ${
           disabled
             ? 'opacity-60 cursor-not-allowed'
             : 'hover:border-gray-300 focus:bg-white focus:border-gray-200 focus:outline-none focus:ring-2 focus:ring-lucrai-200'
         }`}
-        aria-haspopup="dialog"
+        role="combobox"
+        aria-autocomplete="list"
         aria-expanded={open}
-      >
-        <span className={value ? 'text-gray-900 font-medium' : 'text-gray-400'}>
-          <span className="block truncate">{selectedLabel}</span>
-        </span>
-        <ChevronDown className="absolute right-3 top-3 text-gray-400" size={16} />
-      </button>
+        aria-label="Subcategoria"
+      />
+      <ChevronDown className="pointer-events-none absolute right-3 top-3 text-gray-400" size={16} />
 
       {open && (
         <>
@@ -271,27 +279,9 @@ export function SubcategorySelect({
             </div>
           </div>
 
-          {/* Desktop dialog */}
-          <div
-            className="hidden sm:flex fixed inset-0 z-[90] items-center justify-center bg-lucrai-900/35 backdrop-blur-[2px] p-6"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Selecionar subcategoria"
-          >
-            <button
-              type="button"
-              className="absolute inset-0"
-              aria-label="Fechar"
-              onClick={close}
-            />
-            <div className="relative w-full max-w-xl h-[76dvh] max-h-[720px] min-h-[420px] flex flex-col bg-white border border-gray-200 rounded-2xl shadow-[0_24px_70px_-18px_rgba(15,23,42,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-4 pt-4 pb-1 bg-white border-b border-gray-100 shrink-0">
-                <div className="text-sm font-bold text-gray-900">Selecionar subcategoria</div>
-                <div className="text-xs text-gray-400 mt-0.5">{resultCountLabel}</div>
-              </div>
-              {renderHeader()}
-              {renderList()}
-            </div>
+          {/* Desktop popover */}
+          <div className="hidden sm:flex absolute z-[80] top-full left-0 right-0 mt-2 max-h-[420px] flex-col bg-white border border-gray-200 rounded-2xl shadow-[0_16px_40px_-8px_rgba(15,23,42,0.18)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+            {renderList()}
           </div>
         </>
       )}

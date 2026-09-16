@@ -304,26 +304,31 @@ export function SupplierSelect({
 
   return (
     <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => {
-          setOpen((v) => {
-            const next = !v;
-            if (next) onOpen?.();
-            return next;
-          });
+      <input
+        type="text"
+        value={open ? query : selected?.name ?? ''}
+        placeholder={placeholder}
+        onFocus={() => {
+          if (!open) {
+            setQuery('');
+            setOpen(true);
+            onOpen?.();
+          }
         }}
-        className="w-full pl-3 pr-10 py-2.5 bg-gray-50 border-transparent focus:bg-white border focus:border-gray-200 rounded-xl text-left text-sm text-gray-800 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-lucrai-200"
-        aria-haspopup="dialog"
+        onChange={(event) => {
+          setQuery(event.target.value);
+          if (!open) {
+            setOpen(true);
+            onOpen?.();
+          }
+        }}
+        className="w-full pl-3 pr-10 py-2.5 bg-gray-50 border-transparent focus:bg-white border focus:border-gray-200 rounded-xl text-sm text-gray-800 placeholder:text-gray-400 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-lucrai-200"
+        role="combobox"
+        aria-autocomplete="list"
         aria-expanded={open}
-      >
-        <span className={`block truncate ${value ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
-          {value
-            ? `${selected?.name ?? placeholder}${selected?.document ? ` • ${selected.document}` : ''}`
-            : placeholder}
-        </span>
-        <ChevronDown className="absolute right-3 top-3 text-gray-400" size={16} />
-      </button>
+        aria-label="Fornecedor ou cliente"
+      />
+      <ChevronDown className="pointer-events-none absolute right-3 top-3 text-gray-400" size={16} />
 
       {open && (
         <>
@@ -344,7 +349,18 @@ export function SupplierSelect({
 
           {/* Desktop popover */}
           <div className="hidden sm:flex absolute z-[80] top-full left-0 right-0 mt-2 max-h-[420px] flex-col bg-white border border-gray-200 rounded-2xl shadow-[0_16px_40px_-8px_rgba(15,23,42,0.18)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-            {renderHeader()}
+            <div className="flex justify-end border-b border-gray-100 bg-white px-3 py-2">
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  onAdd();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-lucrai-600 hover:bg-lucrai-50"
+              >
+                <Plus size={15} /> Novo fornecedor
+              </button>
+            </div>
             {renderList()}
           </div>
         </>
